@@ -1,0 +1,302 @@
+
+// Authentication System API Examples
+// This document provides examples of API requests and responses for the secure authentication system
+
+// ==============================================
+// 1. USER REGISTRATION
+// ==============================================
+
+// Request
+POST /api/auth/register HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "password": "SecureP@ssw0rd!"
+}
+
+// Response (201 Created)
+# HTTP/1.1 201 Created
+# Content-Type: application/json
+# Set-Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+# Set-Cookie: sessionId=f7a9d2e3-4b5c-6d7e-8f9a-0b1c2d3e4f5a; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+
+# {
+#   "message": "User registered successfully",
+#   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcxMjIxLCJleHAiOjE2MTYxNzIxMjF9.4JmRv_Z5NU1nJJImH_YiazR0LgFEpQ0jKjfeR8D2Y-w",
+#   "csrfToken": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K",
+#   "user": {
+#     "id": 1,
+#     "username": "newuser",
+#     "role": "user",
+#     "createdAt": "2023-04-15T10:30:45.123Z"
+#   }
+# }
+
+###
+// ==============================================
+// 2. USER LOGIN
+// ==============================================
+
+// Request
+POST /api/auth/login HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "password": "SecureP@ssw0rd!"
+}
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+# Set-Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+# Set-Cookie: sessionId=a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+
+# {
+#   "message": "Login successful",
+#   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcxNTIxLCJleHAiOjE2MTYxNzI0MjF9.5JnR_vZ-NU1nJJImH-YiazR0LgFEpQ0jKjfeR8D2Y-w",
+#   "csrfToken": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K",
+#   "user": {
+#     "id": 1,
+#     "username": "newuser",
+#     "role": "user"
+#   }
+# }
+
+###
+// ==============================================
+// 3. ACCESSING A PROTECTED RESOURCE
+// ==============================================
+
+// Request
+GET /api/user/profile HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcxNTIxLCJleHAiOjE2MTYxNzI0MjF9.5JnR_vZ-NU1nJJImH-YiazR0LgFEpQ0jKjfeR8D2Y-w
+X-CSRF-Token: LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+
+# {
+#   "user": {
+#     "id": 1,
+#     "username": "newuser",
+#     "role": "user",
+#     "createdAt": "2023-04-15T10:30:45.123Z"
+#   }
+# }
+
+###
+// ==============================================
+// 4. REFRESHING THE ACCESS TOKEN
+// ==============================================
+
+// Request
+POST /api/auth/refresh HTTP/1.1
+Host: localhost:3000
+X-CSRF-Token: LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+# Set-Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...(new refresh token); HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+# Set-Cookie: sessionId=p6o5n4m3-l2k1-j0i9-h8g7-f6e5d4c3b2a1; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+
+# {
+#   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcyNTIxLCJleHAiOjE2MTYxNzM0MjF9.6KoS_wZA0T1nJKImH_YiazR0LgFEpQ0jKjfeR8D2Y-w",
+#   "csrfToken": "UExTLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K"
+# }
+
+###
+// ==============================================
+// 5. ATTEMPTING TO ACCESS ADMIN RESOURCE (AUTHORIZATION)
+// ==============================================
+
+// Request (as regular user)
+GET /api/admin/users HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcyNTIxLCJleHAiOjE2MTYxNzM0MjF9.6KoS_wZA0T1nJKImH_YiazR0LgFEpQ0jKjfeR8D2Y-w
+X-CSRF-Token: UExTLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=p6o5n4m3-l2k1-j0i9-h8g7-f6e5d4c3b2a1
+
+// Response (403 Forbidden)
+# HTTP/1.1 403 Forbidden
+# Content-Type: application/json
+
+# {
+#   "message": "Forbidden: insufficient permissions"
+# }
+
+###
+  
+// ==============================================
+// 6. ADMIN LOGIN (FOR COMPARISON)
+// ==============================================
+
+// Request
+POST /api/auth/login HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "AdminP@ssw0rd!"
+}
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+# Set-Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+# Set-Cookie: sessionId=q7r8s9t0-u1v2-w3x4-y5z6-a7b8c9d0e1f2; HttpOnly; Secure; SameSite=Strict; Max-Age=604800; Path=/; Domain=localhost:3000
+
+# {
+#   "message": "Login successful",
+#   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE2MTYxNzM1MjEsImV4cCI6MTYxNjE3NDQyMX0.7RzfcVZNT-yPWlfSvZ-NU1NJIkHmf_QGJS0jKfS4D4A",
+#   "csrfToken": "VyVLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K",
+#   "user": {
+#     "id": 2,
+#     "username": "admin",
+#     "role": "admin"
+#   }
+# }
+
+###
+// ==============================================
+// 7. ACCESSING ADMIN RESOURCE (WITH ADMIN RIGHTS)
+// ==============================================
+
+// Request (as admin)
+GET /api/admin/users HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE2MTYxNzM1MjEsImV4cCI6MTYxNjE3NDQyMX0.7RzfcVZNT-yPWlfSvZ-NU1NJIkHmf_QGJS0jKfS4D4A
+X-CSRF-Token: VyVLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=q7r8s9t0-u1v2-w3x4-y5z6-a7b8c9d0e1f2
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+
+# {
+#   "users": [
+#     {
+#       "id": 1,
+#       "username": "newuser",
+#       "role": "user",
+#       "createdAt": "2023-04-15T10:30:45.123Z"
+#     },
+#     {
+#       "id": 2,
+#       "username": "admin",
+#       "role": "admin",
+#       "createdAt": "2023-04-15T09:15:30.456Z"
+#     }
+#   ]
+# }
+
+###
+// ==============================================
+// 8. ADMIN ACTION - REVOKING USER TOKENS
+// ==============================================
+
+// Request
+POST /api/admin/users/1/revoke-tokens HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE2MTYxNzM1MjEsImV4cCI6MTYxNjE3NDQyMX0.7RzfcVZNT-yPWlfSvZ-NU1NJIkHmf_QGJS0jKfS4D4A
+X-CSRF-Token: VyVLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=q7r8s9t0-u1v2-w3x4-y5z6-a7b8c9d0e1f2
+Content-Type: application/json
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+
+# {
+#   "message": "All tokens revoked for user 1",
+#   "user": {
+#     "id": 1,
+#     "username": "newuser",
+#     "role": "user",
+#     "createdAt": "2023-04-15T10:30:45.123Z"
+#   }
+# }
+
+###
+// ==============================================
+// 9. USER LOGOUT
+// ==============================================
+
+// Request
+POST /api/auth/logout HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjIsInVzZXJuYW1lIjoiYWRtaW4iLCJyb2xlIjoiYWRtaW4iLCJpYXQiOjE2MTYxNzM1MjEsImV4cCI6MTYxNjE3NDQyMX0.7RzfcVZNT-yPWlfSvZ-NU1NJIkHmf_QGJS0jKfS4D4A
+X-CSRF-Token: VyVLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=q7r8s9t0-u1v2-w3x4-y5z6-a7b8c9d0e1f2
+
+// Response (200 OK)
+# HTTP/1.1 200 OK
+# Content-Type: application/json
+# Set-Cookie: refreshToken=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/; Domain=localhost:3000
+# Set-Cookie: sessionId=; HttpOnly; Secure; SameSite=Strict; Max-Age=0; Path=/; Domain=localhost:3000
+
+# {
+#   "message": "Logged out successfully"
+# }
+
+###
+// ==============================================
+// 10. ERROR SCENARIOS
+// ==============================================
+
+// Invalid Login
+POST /api/auth/login HTTP/1.1
+Host: localhost:3000
+Content-Type: application/json
+
+{
+  "username": "newuser",
+  "password": "WrongPassword"
+}
+
+// Response (401 Unauthorized)
+# HTTP/1.1 401 Unauthorized
+# Content-Type: application/json
+
+# {
+#   "message": "Invalid username or password"
+# }
+
+###
+// Expired Token
+GET /api/user/profile HTTP/1.1
+Host: localhost:3000
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEsInVzZXJuYW1lIjoibmV3dXNlciIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNjE2MTcxNTIxLCJleHAiOjE2MTYxNzI0MjF9.5JnR_vZ-NU1nJJImH-YiazR0LgFEpQ0jKjfeR8D2Y-w
+X-CSRF-Token: LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0K
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
+
+// Response (403 Forbidden)
+# HTTP/1.1 403 Forbidden
+# Content-Type: application/json
+
+# {
+#   "message": "Invalid or expired token"
+# }
+
+###
+// Missing CSRF Token
+POST /api/auth/refresh HTTP/1.1
+Host: localhost:3000
+Cookie: refreshToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...; sessionId=a1b2c3d4-e5f6-7g8h-9i0j-k1l2m3n4o5p6
+
+// Response (403 Forbidden)
+# HTTP/1.1 403 Forbidden
+# Content-Type: application/json
+
+# {
+#   "message": "Invalid CSRF token"
+# }
